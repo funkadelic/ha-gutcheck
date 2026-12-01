@@ -134,7 +134,7 @@ Jev can't write a reply, make up a new option, or tell Home Assistant to do anyt
 
 ## Install and set up
 
-1. HACS must already be installed; see [hacs.xyz](https://hacs.xyz) if it is not. Gut Check is in the default HACS store, so search for **Gut Check** in HACS (or use the button at the top of this page), click **Download**, then restart Home Assistant.
+1. On Home Assistant 2026.11 and later, go to **Settings > Marketplace**, search for **Gut Check** (or use the button at the top of this page), select **Install**, then restart Home Assistant. On older versions, HACS must already be installed (see [hacs.xyz](https://hacs.xyz)); Gut Check is in the default HACS store, so search for **Gut Check** in HACS, click **Download**, then restart.
 
 2. Create a TypeSafe AI account and an API key at [console.typesafe.ai/keys](https://console.typesafe.ai/keys). The key is the only setup. There is no add-on or local model to run.
 3. Add the integration from **Settings > Devices & services** and paste the key. Gut Check tries it with one cheap question before creating the entry, so a wrong key is caught right away rather than at the first run.
@@ -283,6 +283,6 @@ Home Assistant's own entity settings have no device class control for a sensor, 
 
 ## Remove
 
-Delete the integration from **Settings > Devices & services**. That removes its entities, clears every Repairs card it created (ignored ones included), and deletes its stored budget and check results. Then remove the download from HACS.
+Delete the integration from **Settings > Devices & services**. That removes its entities, clears every Repairs card it created (ignored ones included), and deletes its stored budget and check results. Then uninstall it from **Settings > Marketplace** (or remove the download from HACS on older versions).
 
 Nothing Gut Check suggested and you accepted is undone: a device you moved to an area, for example, stays where you put it. A label added from a card stays too, like an area or a device class Gut Check set, and so does a sensor hidden from a card. A recorder exclusion you added yourself stays in your configuration.yaml.
