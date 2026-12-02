@@ -134,7 +134,7 @@ Jev can't write a reply, make up a new option, or tell Home Assistant to do anyt
 
 ## Install and set up
 
-1. On Home Assistant 2026.11 and later, go to **Settings > Marketplace**, search for **Gut Check** (or use the button at the top of this page), select **Install**, then restart Home Assistant. On older versions, HACS must already be installed (see [hacs.xyz](https://hacs.xyz)); Gut Check is in the default HACS store, so search for **Gut Check** in HACS, click **Download**, then restart.
+1. On Home Assistant 2026.11 and later, go to **Settings > Marketplace**, search for **Gut Check** and select **Install**. Setup usually opens right away; restart Home Assistant only if it asks. On older versions, HACS must already be installed (see [hacs.xyz](https://hacs.xyz)); Gut Check is in the default HACS store, so search for **Gut Check** in HACS (or use the button at the top of this page), click **Download**, then restart.
 
 2. Create a TypeSafe AI account and an API key at [console.typesafe.ai/keys](https://console.typesafe.ai/keys). The key is the only setup. There is no add-on or local model to run.
 3. Add the integration from **Settings > Devices & services** and paste the key. Gut Check tries it with one cheap question before creating the entry, so a wrong key is caught right away rather than at the first run.
