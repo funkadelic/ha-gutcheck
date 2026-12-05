@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.14.7](https://github.com/funkadelic/ha-gutcheck/compare/v0.14.6...v0.14.7) (2026-12-05)
+
+
+### Other Changes
+
+* bump ruff from 0.17.3 to 0.17.4 in the pip group ([#115](https://github.com/funkadelic/ha-gutcheck/issues/115)) ([0046279](https://github.com/funkadelic/ha-gutcheck/commit/0046279a40a41e04d07186cfad99f433087cf019))
+* bump ruff from 0.17.4 to 0.17.5 in the pip group ([#118](https://github.com/funkadelic/ha-gutcheck/issues/118)) ([ae3caf7](https://github.com/funkadelic/ha-gutcheck/commit/ae3caf7ecb20c13c2897dadb6b8dcaa21e110af4))
+* bump ruff from 0.17.5 to 0.17.6 in the pip group ([#119](https://github.com/funkadelic/ha-gutcheck/issues/119)) ([2262e4f](https://github.com/funkadelic/ha-gutcheck/commit/2262e4f88c52b7b27e29e8512aa9da7fab440fd4))
+* bump SonarSource/sonarqube-scan-action ([#117](https://github.com/funkadelic/ha-gutcheck/issues/117)) ([d76a9a5](https://github.com/funkadelic/ha-gutcheck/commit/d76a9a59e159e2ea3de3e8affa1f90792f7be661))
+* bump the actions group across 1 directory with 2 updates ([#122](https://github.com/funkadelic/ha-gutcheck/issues/122)) ([ae31ae3](https://github.com/funkadelic/ha-gutcheck/commit/ae31ae3d97d714f4bef642eb63ea62f7fb8b914b))
+* bump the actions group with 2 updates ([#112](https://github.com/funkadelic/ha-gutcheck/issues/112)) ([40ac01d](https://github.com/funkadelic/ha-gutcheck/commit/40ac01d6739eedd2de93f6f10fe4e0e8211992ce))
+* bump the actions group with 2 updates ([#116](https://github.com/funkadelic/ha-gutcheck/issues/116)) ([473c37c](https://github.com/funkadelic/ha-gutcheck/commit/473c37c82c644b0529909fb5f2e07d857cdcd5ce))
+* bump the actions group with 4 updates ([#120](https://github.com/funkadelic/ha-gutcheck/issues/120)) ([1b3d41e](https://github.com/funkadelic/ha-gutcheck/commit/1b3d41e00b24a50a79f9b016afe5f46f37c3f6ee))
+* bump the pip group with 2 updates ([#113](https://github.com/funkadelic/ha-gutcheck/issues/113)) ([afca2cb](https://github.com/funkadelic/ha-gutcheck/commit/afca2cbd67b326d7f1d312dd24ddc18beebc92cb))
+* cover the Marketplace in the install steps ([#121](https://github.com/funkadelic/ha-gutcheck/issues/121)) ([8e30792](https://github.com/funkadelic/ha-gutcheck/commit/8e30792b3c9808a5b04f05f4bd1ba85064c3f812))
+* lint pr titles on pull_request ([#124](https://github.com/funkadelic/ha-gutcheck/issues/124)) ([8a3f2da](https://github.com/funkadelic/ha-gutcheck/commit/8a3f2da046ff5791f1bea37d506be67493b1d67d))
+* list gut check under the ai models category ([#103](https://github.com/funkadelic/ha-gutcheck/issues/103)) ([253984e](https://github.com/funkadelic/ha-gutcheck/commit/253984e9baf03aba5f5fcd43a8d783d6a5a674da))
+* update mutmut requirement from &lt;4,&gt;=3.8.0 to &gt;=3.8.1,&lt;4 ([#114](https://github.com/funkadelic/ha-gutcheck/issues/114)) ([88fae1a](https://github.com/funkadelic/ha-gutcheck/commit/88fae1a212927bda2068ba816229fd84f57ca069))
+* update mutmut requirement from &lt;4,&gt;=3.8.1 to &gt;=3.9.0,&lt;4 ([#123](https://github.com/funkadelic/ha-gutcheck/issues/123)) ([d58d59e](https://github.com/funkadelic/ha-gutcheck/commit/d58d59e8ab49048cb49325e1ee20fc5dc914c4e5))
+
 ## [0.14.6](https://github.com/funkadelic/ha-gutcheck/compare/v0.14.5...v0.14.6) (2026-11-04)
 
 
