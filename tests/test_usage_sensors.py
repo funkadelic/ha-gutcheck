@@ -1,4 +1,4 @@
-"""Tests for the tokens-used-today and cost-today sensors and their persistence."""
+"""Tests for the usage sensors and their persistence."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ from .conftest import api_response, choice_answer, posted_bodies, register_jev_r
 
 TOKENS_UNIQUE_ID_SUFFIX = "_tokens_today"
 COST_UNIQUE_ID_SUFFIX = "_cost_today"
+LIFETIME_UNIQUE_ID_SUFFIX = "_cost_lifetime"
+USAGE_SUFFIXES = (TOKENS_UNIQUE_ID_SUFFIX, COST_UNIQUE_ID_SUFFIX, LIFETIME_UNIQUE_ID_SUFFIX)
 
 
 def _sensor_state(hass: HomeAssistant, entry: MockConfigEntry, suffix: str) -> str:
@@ -47,7 +49,7 @@ def _sensor_attribute(hass: HomeAssistant, entry: MockConfigEntry, suffix: str, 
 
 
 async def test_fresh_setup_shows_zero_tokens_and_cost(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
-    """No unavailable entities: nothing to send, so both sensors read 0."""
+    """No unavailable entities: nothing to send, so both daily sensors read 0."""
     mock_config_entry.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -57,7 +59,7 @@ async def test_fresh_setup_shows_zero_tokens_and_cost(hass: HomeAssistant, mock_
     assert _cost_value(hass, mock_config_entry) == pytest.approx(0.0)
 
 
-async def test_both_usage_sensors_are_resettable_daily_totals(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
+async def test_daily_usage_sensors_are_resettable_totals(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
     """Spend drops mid-day when a run releases its reservation, which only TOTAL allows.
 
     TOTAL is also the one state class Home Assistant permits with the MONETARY
@@ -159,13 +161,13 @@ async def test_corrupt_stored_value_loads_as_zero(
     assert _sensor_state(hass, mock_config_entry, TOKENS_UNIQUE_ID_SUFFIX) == "0"
 
 
-async def test_both_sensors_reset_at_local_midnight_with_no_request(
+async def test_daily_usage_sensors_reset_at_local_midnight_with_no_request(
     hass: HomeAssistant,
     freezer: Any,
     aioclient_mock: AiohttpClientMocker,
     mock_config_entry: MockConfigEntry,
 ) -> None:
-    """Crossing local midnight zeroes both sensors on its own, without sending anything."""
+    """Crossing local midnight zeroes both daily sensors on its own, without sending anything."""
     freezer.move_to("2026-01-01T23:59:59-08:00")
     entity_id = register_unavailable_entity(hass)
     register_jev_responses(
@@ -198,7 +200,78 @@ async def test_only_the_usage_sensors_are_diagnostic(hass: HomeAssistant, mock_c
     await hass.async_block_till_done(wait_background_tasks=True)
 
     entries = er.async_entries_for_config_entry(er.async_get(hass), mock_config_entry.entry_id)
-    usage = {f"{mock_config_entry.entry_id}{suffix}" for suffix in (TOKENS_UNIQUE_ID_SUFFIX, COST_UNIQUE_ID_SUFFIX)}
+    usage = {f"{mock_config_entry.entry_id}{suffix}" for suffix in USAGE_SUFFIXES}
     categories = {e.unique_id: e.entity_category for e in entries}
     assert usage < categories.keys()
     assert categories == {uid: EntityCategory.DIAGNOSTIC if uid in usage else None for uid in categories}
+
+
+async def test_lifetime_cost_survives_midnight_and_restart(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    freezer: Any,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """A run adds its billed cost; midnight and a restart both leave the total alone."""
+    freezer.move_to("2026-01-01T23:59:59-08:00")
+    entity_id = register_unavailable_entity(hass)
+    register_jev_responses(
+        aioclient_mock,
+        [api_response({"e0": choice_answer(OPTION_WORTH_FIXING, 0.9)}, input_tokens=1234)],
+    )
+    hass_storage[BUDGET_STORE_KEY] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": BUDGET_STORE_KEY,
+        "data": {"date": "2026-01-01", "spent": 100, "lifetime_cost": 2.5},
+    }
+    expected = pytest.approx(2.5 + 1234 * 0.042 / 1_000_000, abs=1e-12)
+    mock_config_entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert float(_sensor_state(hass, mock_config_entry, LIFETIME_UNIQUE_ID_SUFFIX)) == expected
+    assert _sensor_attribute(hass, mock_config_entry, LIFETIME_UNIQUE_ID_SUFFIX, "state_class") == "total"
+
+    hass.states.async_set(entity_id, "on")
+    freezer.move_to("2026-01-02T00:00:00-08:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert _cost_value(hass, mock_config_entry) == pytest.approx(0.0)
+    assert float(_sensor_state(hass, mock_config_entry, LIFETIME_UNIQUE_ID_SUFFIX)) == expected
+
+    assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert float(_sensor_state(hass, mock_config_entry, LIFETIME_UNIQUE_ID_SUFFIX)) == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ({"date": "2020-01-01", "spent": 1_000_000}, 0.042),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": "abc"}, 0.042),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": -1.0}, 0.042),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": True}, 0.042),
+        ({"date": "2020-01-01", "spent": "abc", "lifetime_cost": 2.5}, 2.5),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": 0.0}, 0.0),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": float("inf")}, 0.042),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": 10**400}, 0.042),
+    ],
+)
+async def test_lifetime_cost_loads_or_starts_from_stored_spend(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    mock_config_entry: MockConfigEntry,
+    data: dict[str, Any],
+    expected: float,
+) -> None:
+    """A valid total loads as is; a missing or malformed one starts from the stored tokens."""
+    hass_storage[BUDGET_STORE_KEY] = {"version": 1, "minor_version": 1, "key": BUDGET_STORE_KEY, "data": data}
+    mock_config_entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert float(_sensor_state(hass, mock_config_entry, LIFETIME_UNIQUE_ID_SUFFIX)) == pytest.approx(expected)

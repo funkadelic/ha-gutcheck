@@ -57,7 +57,7 @@ def describe(hass: HomeAssistant, device: dr.DeviceEntry) -> tuple[dict[str, Any
     # to create one whose config_entry_id does not resolve, so this is
     # always found while the device itself is (device_registry.py at 2026.9.2).
     owning_entry = hass.config_entries.async_get_entry(device.config_entry_id)
-    assert owning_entry is not None
+    assert owning_entry is not None  # noqa: S101
     integration = owning_entry.domain
     state_item: dict[str, Any] = {
         "name": name,
