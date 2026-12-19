@@ -3,6 +3,11 @@
 ## [0.15.0](https://github.com/funkadelic/ha-gutcheck/compare/v0.14.7...v0.15.0) (2026-12-19)
 
 
+### What's new
+
+* The new "Token cost lifetime" sensor shows the total Gut Check has cost you since the day you installed this version. Unlike the daily cost, it doesn't reset at midnight.
+
+
 ### Added
 
 * add a lifetime token cost sensor ([#132](https://github.com/funkadelic/ha-gutcheck/issues/132)) ([60d4cc8](https://github.com/funkadelic/ha-gutcheck/commit/60d4cc86538428f680e187534ea594d6146e7ecd))
