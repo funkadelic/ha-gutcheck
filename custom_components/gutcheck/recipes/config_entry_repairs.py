@@ -39,7 +39,7 @@ def _wanted_issues(hass: HomeAssistant, items: list[Item], *, with_reason: bool 
         if resolved(hass, entry_id):
             continue
         entry = hass.config_entries.async_get_entry(entry_id)
-        assert entry is not None  # resolved() already confirmed the entry exists
+        assert entry is not None  # noqa: S101 - resolved() already confirmed the entry exists
         placeholders = {"title": entry.title or entry.domain, "integration": entry.domain}
         if with_reason:
             placeholders["reason"] = str(item["reason"]) if item.get("reason") else CONFIG_ENTRY_NO_REASON

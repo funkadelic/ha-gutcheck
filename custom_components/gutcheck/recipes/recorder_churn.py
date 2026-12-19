@@ -104,7 +104,7 @@ class RecorderChurnRecipe:
                 option, reason = placement
                 carried[option].append({**subject(item), "reason": reason})
                 continue
-            assert item.entry is not None  # _placement sends a missing entry to not_asked
+            assert item.entry is not None  # noqa: S101 - _placement sends a missing entry to not_asked
             state_item, asked = describe(
                 hass,
                 item.entry,

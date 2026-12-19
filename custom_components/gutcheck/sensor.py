@@ -200,7 +200,7 @@ class RecipeSummarySensor(CoordinatorEntity[RecipeCoordinator], SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Counts, items, unsure entries, the last payload, the last run time and why the last run failed."""
         data = self._data
-        assert data is not None  # Home Assistant reads attributes only while available
+        assert data is not None  # noqa: S101 - Home Assistant reads attributes only while available
         coordinator = self.coordinator
         return {
             ATTR_COUNTS: data["counts"],
