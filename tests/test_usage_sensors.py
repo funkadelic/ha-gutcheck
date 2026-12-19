@@ -49,7 +49,7 @@ def _sensor_attribute(hass: HomeAssistant, entry: MockConfigEntry, suffix: str, 
 
 
 async def test_fresh_setup_shows_zero_tokens_and_cost(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
-    """No unavailable entities: nothing to send, so both sensors read 0."""
+    """No unavailable entities: nothing to send, so both daily sensors read 0."""
     mock_config_entry.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -59,7 +59,7 @@ async def test_fresh_setup_shows_zero_tokens_and_cost(hass: HomeAssistant, mock_
     assert _cost_value(hass, mock_config_entry) == pytest.approx(0.0)
 
 
-async def test_both_usage_sensors_are_resettable_daily_totals(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
+async def test_daily_usage_sensors_are_resettable_totals(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
     """Spend drops mid-day when a run releases its reservation, which only TOTAL allows.
 
     TOTAL is also the one state class Home Assistant permits with the MONETARY
@@ -161,13 +161,13 @@ async def test_corrupt_stored_value_loads_as_zero(
     assert _sensor_state(hass, mock_config_entry, TOKENS_UNIQUE_ID_SUFFIX) == "0"
 
 
-async def test_both_sensors_reset_at_local_midnight_with_no_request(
+async def test_daily_usage_sensors_reset_at_local_midnight_with_no_request(
     hass: HomeAssistant,
     freezer: Any,
     aioclient_mock: AiohttpClientMocker,
     mock_config_entry: MockConfigEntry,
 ) -> None:
-    """Crossing local midnight zeroes both sensors on its own, without sending anything."""
+    """Crossing local midnight zeroes both daily sensors on its own, without sending anything."""
     freezer.move_to("2026-01-01T23:59:59-08:00")
     entity_id = register_unavailable_entity(hass)
     register_jev_responses(
@@ -255,7 +255,9 @@ async def test_lifetime_cost_survives_midnight_and_restart(
         ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": -1.0}, 0.042),
         ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": True}, 0.042),
         ({"date": "2020-01-01", "spent": "abc", "lifetime_cost": 2.5}, 2.5),
-        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": 0}, 0.0),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": 0.0}, 0.0),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": float("inf")}, 0.042),
+        ({"date": "2020-01-01", "spent": 1_000_000, "lifetime_cost": 10**400}, 0.042),
     ],
 )
 async def test_lifetime_cost_loads_or_starts_from_stored_spend(

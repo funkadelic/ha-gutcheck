@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from collections.abc import Callable
 from datetime import datetime
 from typing import TypedDict
@@ -76,11 +77,12 @@ class BudgetGate:
             date = stored.get("date")
             spent = stored.get("spent")
             if isinstance(date, str) and isinstance(spent, int) and not isinstance(spent, bool) and spent >= 0:
-                # A store written before lifetime_cost existed starts from the spend it holds.
+                # A store written before lifetime_cost existed starts from the spend it holds,
+                # which can include a reservation if Home Assistant stopped mid-run.
                 self._data = {"date": date, "spent": spent, "lifetime_cost": token_cost(spent)}
             lifetime = stored.get("lifetime_cost")
-            if isinstance(lifetime, (int, float)) and not isinstance(lifetime, bool) and lifetime >= 0:
-                self._data["lifetime_cost"] = float(lifetime)
+            if isinstance(lifetime, float) and 0 <= lifetime < math.inf:
+                self._data["lifetime_cost"] = lifetime
         self._roll()
 
     def _roll(self) -> None:
