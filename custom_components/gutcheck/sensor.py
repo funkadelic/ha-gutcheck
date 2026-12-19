@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import GutCheckConfigEntry, device_info
-from .budget import BudgetGate
+from .budget import BudgetGate, token_cost
 from .const import (
     ATTR_COUNTS,
     ATTR_DAILY_BUDGET,
@@ -25,7 +25,6 @@ from .const import (
     ATTR_REMAINING,
     ATTR_UNSURE,
     DOMAIN,
-    PRICE_PER_MTOK_USD,
     SIGNAL_BUDGET_UPDATED,
 )
 from .coordinator import RecipeCoordinator
@@ -45,13 +44,14 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         TokensTodaySensor(entry, data.budget),
         CostTodaySensor(entry, data.budget),
+        CostLifetimeSensor(entry, data.budget),
     ]
     entities.extend(RecipeSummarySensor(coordinator, entry) for coordinator in data.coordinators.values())
     async_add_entities(entities)
 
 
 class _UsageSensorBase(SensorEntity):
-    """Shared base for the two budget-derived sensors: no polling, dispatcher-driven."""
+    """Shared base for the budget-derived sensors: no polling, dispatcher-driven."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -115,7 +115,28 @@ class CostTodaySensor(_UsageSensorBase):
     @property
     def native_value(self) -> float:
         """Today's spend in USD at the configured price per million tokens."""
-        return self._budget.spent_today * PRICE_PER_MTOK_USD / 1_000_000
+        return token_cost(self._budget.spent_today)
+
+
+class CostLifetimeSensor(_UsageSensorBase):
+    """USD billed since tracking began; never resets at midnight."""
+
+    _attr_translation_key = "cost_lifetime"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "USD"
+    _attr_suggested_display_precision = 5
+    # TOTAL is the only state class Home Assistant allows with MONETARY.
+    _attr_state_class = SensorStateClass.TOTAL
+
+    def __init__(self, entry: ConfigEntry, budget: BudgetGate) -> None:
+        """Set the unique id alongside the shared budget binding."""
+        super().__init__(entry, budget)
+        self._attr_unique_id = f"{entry.entry_id}_cost_lifetime"
+
+    @property
+    def native_value(self) -> float:
+        """USD billed since tracking began."""
+        return self._budget.lifetime_cost
 
 
 class RecipeSummarySensor(CoordinatorEntity[RecipeCoordinator], SensorEntity):

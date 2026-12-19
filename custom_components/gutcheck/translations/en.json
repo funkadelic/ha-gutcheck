@@ -92,6 +92,9 @@
       "cost_today": {
         "name": "Token cost today"
       },
+      "cost_lifetime": {
+        "name": "Token cost lifetime"
+      },
       "hide_diagnostic": {
         "name": "Diagnostic sensor suggestions"
       },

@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .client import GutCheckClient
 from .const import (
     BUDGET_STORE_KEY,
+    PRICE_PER_MTOK_USD,
     SIGNAL_BUDGET_UPDATED,
     STORE_VERSION,
 )
@@ -39,15 +40,21 @@ class RequestTooLargeError(Exception):
 
 
 class _BudgetData(TypedDict):
-    """Persisted shape: the local date the counter applies to, and tokens spent."""
+    """Persisted shape: the counter's local date, tokens spent that day, and USD billed since tracking began."""
 
     date: str
     spent: int
+    lifetime_cost: float
 
 
 def _today() -> str:
     """Today's date in the user's timezone, which is where the budget rolls over."""
     return dt_util.now().date().isoformat()
+
+
+def token_cost(tokens: int) -> float:
+    """USD for a token count at the configured price per million."""
+    return tokens * PRICE_PER_MTOK_USD / 1_000_000
 
 
 class BudgetGate:
@@ -59,7 +66,7 @@ class BudgetGate:
         self._client = client
         self._daily_budget = daily_budget
         self._store: Store[_BudgetData] = Store(hass, STORE_VERSION, BUDGET_STORE_KEY)
-        self._data: _BudgetData = {"date": _today(), "spent": 0}
+        self._data: _BudgetData = {"date": _today(), "spent": 0, "lifetime_cost": 0.0}
         self._lock = asyncio.Lock()
 
     async def async_load(self) -> None:
@@ -69,14 +76,19 @@ class BudgetGate:
             date = stored.get("date")
             spent = stored.get("spent")
             if isinstance(date, str) and isinstance(spent, int) and not isinstance(spent, bool) and spent >= 0:
-                self._data = {"date": date, "spent": spent}
+                # A store written before lifetime_cost existed starts from the spend it holds.
+                self._data = {"date": date, "spent": spent, "lifetime_cost": token_cost(spent)}
+            lifetime = stored.get("lifetime_cost")
+            if isinstance(lifetime, (int, float)) and not isinstance(lifetime, bool) and lifetime >= 0:
+                self._data["lifetime_cost"] = float(lifetime)
         self._roll()
 
     def _roll(self) -> None:
         """Reset spent to 0 when the stored date is not today. Run under the lock."""
         today = _today()
         if self._data["date"] != today:
-            self._data = {"date": today, "spent": 0}
+            self._data["date"] = today
+            self._data["spent"] = 0
 
     async def _save_and_notify(self) -> None:
         """Persist the counter and tell the usage sensors to rewrite their state."""
@@ -87,6 +99,11 @@ class BudgetGate:
     def spent_today(self) -> int:
         """Tokens spent so far today; reads 0 once the stored day has rolled over."""
         return self._data["spent"] if self._data["date"] == _today() else 0
+
+    @property
+    def lifetime_cost(self) -> float:
+        """USD billed since tracking began; reservations never count."""
+        return self._data["lifetime_cost"]
 
     @property
     def daily_budget(self) -> int:
@@ -127,6 +144,7 @@ class BudgetGate:
             # The day rolled while the request was in flight: today's counter
             # never included the estimate, so add the actual usage in full.
             self._data["spent"] += actual
+        self._data["lifetime_cost"] += token_cost(actual)
 
     async def async_ask(self, payload: SystemOneRequest) -> SystemOneResponse:
         """Reserve an estimate, call the client, then reconcile to actual usage."""

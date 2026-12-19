@@ -182,7 +182,7 @@ TypeSafe AI measures usage in tokens, about three characters of text each, and c
 
 One run of every check on that install comes to about a cent.
 
-Gut Check enforces a daily token budget so cost stays predictable. `sensor.gut_check_tokens_used_today` and `sensor.gut_check_cost_today` show what has been spent and what it cost, both resetting at local midnight. The default of 500,000 tokens leaves room for a first run on a large install; running checks by hand several times in one day can reach it.
+Gut Check enforces a daily token budget so cost stays predictable. `sensor.gut_check_tokens_used_today` and `sensor.gut_check_cost_today` show what has been spent and what it cost, both resetting at local midnight. `sensor.gut_check_token_cost_lifetime` adds up the cost since you installed the version that introduced it, and starts over only if you remove the integration. The default of 500,000 tokens leaves room for a first run on a large install; running checks by hand several times in one day can reach it.
 
 Gut Check sizes up each run before sending it. A run that would go over what is left of the day's budget is refused whole, so it spends nothing and never stops halfway. The check's sensor keeps its last result and its `last_error` attribute says why. A run that needs more than the whole daily budget is refused every day until you raise it.
 

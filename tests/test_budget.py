@@ -452,3 +452,38 @@ async def test_oversized_request_maps_to_update_failed_without_reserving_or_send
 
     assert budget.spent_today == 0
     assert len(posted_bodies(aioclient_mock)) == 0
+
+
+async def test_lifetime_cost_counts_billed_tokens_not_reservations(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A request in flight adds nothing, a billed one adds its usage, and a failed one adds nothing."""
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def _bill(method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        """Hold the response so the reservation can be observed on its own."""
+        started.set()
+        await release.wait()
+        return AiohttpClientMockResponse(method=method, url=url, status=200, json=_response(300))
+
+    aioclient_mock.post(API_URL, side_effect=_bill)
+    gate = BudgetGate(hass, _client(hass), daily_budget=100_000)
+    await gate.async_load()
+
+    task = asyncio.create_task(gate.async_ask(PAYLOAD))
+    await started.wait()
+    assert gate.spent_today > 0
+    assert gate.lifetime_cost == 0.0
+
+    release.set()
+    await task
+    billed = 300 * 0.042 / 1_000_000
+    assert gate.lifetime_cost == pytest.approx(billed, abs=1e-12)
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(API_URL, status=401)
+    with pytest.raises(GutCheckApiError):
+        await gate.async_ask(PAYLOAD)
+    assert gate.spent_today == 300
+    assert gate.lifetime_cost == pytest.approx(billed, abs=1e-12)
