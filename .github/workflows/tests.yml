@@ -29,8 +29,9 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      # habluetooth is capped for the reason given in requirements-test.txt.
       - name: Install the Home Assistant 2026.9.0 test harness
-        run: uv pip install --system pytest-homeassistant-custom-component==0.13.363
+        run: uv pip install --system pytest-homeassistant-custom-component==0.13.363 'habluetooth<10'
 
       - name: Run tests with pytest
         run: pytest
