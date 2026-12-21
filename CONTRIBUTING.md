@@ -43,7 +43,8 @@ These checks run on every pull request. The four marked required must pass befor
 
 | Check | What it does |
 | --- | --- |
-| `test` (required) | Installs the pinned test requirements, then runs ruff, mypy and pytest. It uploads coverage and test results to Codecov and runs a SonarQube scan, which is skipped on pull requests from forks because forks do not get the scan token. |
+| `test` (required) | Installs the pinned test requirements, then runs ruff, mypy and pytest. It uploads coverage and test results to Codecov. |
+| `sonar` | Runs a SonarQube scan after `test` passes. The scan is skipped on pull requests from forks and Dependabot, and on ones that change nothing it reads. |
 | `validate` (required) | Runs Home Assistant's hassfest on the integration's manifest, translations and structure. |
 | `validate-hacs` (required) | Runs HACS's own repository validation. |
 | `pr-title` (required) | Checks the title is a Conventional Commit whose subject starts with a lowercase letter and doesn't end with a period. |
