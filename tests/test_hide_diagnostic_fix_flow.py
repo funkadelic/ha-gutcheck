@@ -171,11 +171,11 @@ async def test_a_good_confirm_changes_only_hidden_by(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, hide_diagnostic_entry: MockConfigEntry
 ) -> None:
     """The control case: device class, category, labels, name, area and disabled_by are untouched."""
-    lr.async_get(hass).async_create("lab")
+    label = lr.async_get(hass).async_create("lab")
     area = ar.async_get(hass).async_create("Hall")
     sensor, issue_id = await _raise_card(hass, aioclient_mock, hide_diagnostic_entry)
     registry = er.async_get(hass)
-    registry.async_update_entity(sensor.entity_id, area_id=area.id, labels={"lab"}, name="Phone Wi-Fi")
+    registry.async_update_entity(sensor.entity_id, area_id=area.id, labels={label.label_id}, name="Phone Wi-Fi")
     fields = ("device_class", "entity_category", "labels", "name", "area_id", "disabled_by")
     before = registry.async_get(sensor.entity_id)
     assert before is not None
