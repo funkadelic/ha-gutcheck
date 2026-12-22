@@ -8,8 +8,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import (
     DOMAIN,
@@ -270,6 +270,7 @@ async def test_a_restored_card_follows_an_entity_renamed_since_the_run(
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restore_drops_a_newly_critical_entity_from_its_bucket_counts_and_repairs(hass: HomeAssistant) -> None:
     """A restored item whose entity is now labelled critical leaves every bucket, its count and Repairs."""
     registry = er.async_get(hass)
@@ -287,6 +288,7 @@ async def test_restore_drops_a_newly_critical_entity_from_its_bucket_counts_and_
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"{UPDATES_ISSUE_PREFIX}{entry.id}") is None
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restore_drops_a_newly_critical_entity_from_routine_too(hass: HomeAssistant) -> None:
     """Every bucket is filtered on restore, not only possibly-breaking."""
     registry = er.async_get(hass)
@@ -302,6 +304,7 @@ async def test_restore_drops_a_newly_critical_entity_from_routine_too(hass: Home
     assert result["counts"][OPTION_ROUTINE] == 0
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restore_drops_a_newly_critical_entity_from_unsure_too(hass: HomeAssistant) -> None:
     """The unsure list is also filtered on restore, unlike the health recipe's."""
     registry = er.async_get(hass)

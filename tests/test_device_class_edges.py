@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.gutcheck.const import DEVICE_CLASS_ISSUE_PREFIX, DOMAIN, ISSUE_DEVICE_CLASS_SUGGESTION, OPTION_NONE
 from custom_components.gutcheck.recipes.device_class_const import DEVICE_CLASS_NONE_DESCRIPTION
@@ -104,11 +105,11 @@ async def test_the_repair_flow_names_its_steps_and_carries_the_cards_text(
     assert done["data"] == {}
 
 
-async def test_placeholders_are_none_when_the_card_is_gone(hass: HomeAssistant) -> None:
+async def test_placeholders_are_none_when_the_card_is_gone(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
     """A flow left open after its card was swept reads no placeholders instead of failing."""
     flow = SuggestionRepairFlow({}, lambda *_args: True)
     flow.hass = hass
     flow.handler = DOMAIN
-    flow.issue_id = "area_swept"
+    monkeypatch.setattr(SuggestionRepairFlow, "issue_id", "area_swept", raising=False)
 
     assert flow._placeholders() is None

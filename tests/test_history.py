@@ -9,7 +9,7 @@ from homeassistant.components.recorder import history
 from homeassistant.const import ATTR_RESTORED, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+from pytest_homeassistant.components.recorder.common import async_wait_recording_done
 
 from custom_components.gutcheck.history import async_unavailable_since
 from custom_components.gutcheck.recipes.health import HealthRecipe

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import (
     DOMAIN,
@@ -51,6 +52,7 @@ async def test_renaming_the_entity_keeps_the_same_issue_id_and_ignore(hass: Home
     assert issue.translation_placeholders["entity_id"] == "sensor.a_renamed"
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restore_keeps_a_finding_labelled_critical_since_the_run(hass: HomeAssistant) -> None:
     """Tagging an entity critical must not retire its card: the label means never acted on, not never sent."""
     registry = er.async_get(hass)
@@ -69,6 +71,7 @@ async def test_restore_keeps_a_finding_labelled_critical_since_the_run(hass: Hom
     assert result["counts"][OPTION_WORTH_FIXING] == 1
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restore_keeps_a_newly_critical_entity_in_every_bucket(hass: HomeAssistant) -> None:
     """A critical entity may still sit in safe-to-remove: the label no longer retires a finding from any bucket."""
     registry = er.async_get(hass)
@@ -99,6 +102,7 @@ async def test_restore_drops_a_finding_whose_entity_was_disabled_since_the_run(h
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"{HEALTH_ISSUE_PREFIX}{entry.id}") is None
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restore_keeps_a_renamed_entity_that_is_now_critical(hass: HomeAssistant) -> None:
     """A rename must not lose a finding whose entity picked up the critical label: the lookup goes through registry id.
 

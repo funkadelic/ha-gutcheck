@@ -15,7 +15,7 @@ The diagnostics file hides your API key but keeps entity, device and area names 
 
 ## Setting up
 
-You need Python 3.14.
+You need Python 3.14.2 or newer.
 
 ```bash
 python3.14 -m venv .venv
@@ -23,7 +23,7 @@ python3.14 -m venv .venv
 .venv/bin/pip install pre-commit && .venv/bin/pre-commit install
 ```
 
-`requirements-test.txt` pins one exact Home Assistant release through `pytest-homeassistant-custom-component`. Don't loosen it to `>=`: pip would then be free to resolve an older Home Assistant and the suite would test the wrong one.
+`requirements-test.txt` pins one exact Home Assistant release through `pytest-homeassistant`. Don't loosen it to `>=`: pip would then be free to resolve an older Home Assistant and the suite would test the wrong one.
 
 ## Checks
 
@@ -56,7 +56,7 @@ Merging to `main` runs release-please, which keeps a release pull request open w
 
 ## Writing tests
 
-- Use the `pytest-homeassistant-custom-component` fixtures and real `homeassistant` imports. Don't hand-mock Home Assistant classes.
+- Use the `pytest-homeassistant` fixtures and real `homeassistant` imports. Don't hand-mock Home Assistant classes.
 - Build fixtures from captured data. `tests/fixtures/captured/` holds real payloads and Jev responses. A made-up shape can pass while the real one breaks.
 - When behaviour depends on order or timing, drive the real sequence (setup, first refresh, later refreshes) and assert between the steps.
 - Mock the API client. The suite must never spend tokens.

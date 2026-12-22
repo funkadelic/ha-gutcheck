@@ -7,8 +7,8 @@ from collections.abc import Callable
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import CONF_CHANGE_BACK, HIDE_DIAGNOSTIC_APPLIED_STORE_KEY
 from custom_components.gutcheck.recipes.hide_diagnostic_undo import async_change_back_hidden

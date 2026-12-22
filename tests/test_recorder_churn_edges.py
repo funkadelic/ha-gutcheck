@@ -45,6 +45,7 @@ def test_changes_per_day_reads_numbers_and_treats_anything_else_as_zero() -> Non
     assert _churn({}) == 0
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_ranking_skips_a_critical_entity_and_still_ranks_the_ones_after_it(hass: HomeAssistant) -> None:
     """An entity under the critical label is left out, and a heavier-counted order does not stop the scan."""
     critical = register_unit_sensor(hass, "critical", unit="W", labels=frozenset({"critical"}))
@@ -56,6 +57,7 @@ async def test_ranking_skips_a_critical_entity_and_still_ranks_the_ones_after_it
     assert [item.entity_id for item in ranked] == [other.entity_id]
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_a_card_is_not_wanted_for_an_entity_whose_device_carries_the_critical_label(hass: HomeAssistant) -> None:
     """The label sits on the device only, so the rules have to look it up through the registry."""
     sensor = register_unit_sensor(hass, "heavy", unit="W", device_name="Hub", device_labels=frozenset({"critical"}))

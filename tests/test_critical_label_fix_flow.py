@@ -12,8 +12,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import (
     CONF_CRITICAL_LABEL,
@@ -72,6 +72,7 @@ async def test_confirm_adds_only_the_one_label_and_leaves_the_device_untouched(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, critical_label_entry: MockConfigEntry
 ) -> None:
     """The control case: a good confirm unions the label into the entity's own labels and never touches the device."""
+    lr.async_get(hass).async_create("plumbing")
     valve, issue_id = await _raise_card(
         hass, critical_label_entry, aioclient_mock, device_name="Water main", labels=frozenset({"plumbing"})
     )

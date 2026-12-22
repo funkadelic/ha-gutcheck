@@ -23,8 +23,9 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     MockModule,
     flush_store,
@@ -32,7 +33,7 @@ from pytest_homeassistant_custom_component.common import (
     mock_integration,
     mock_platform,
 )
-from pytest_homeassistant_custom_component.test_util.aiohttp import (
+from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
     AiohttpClientMockResponse,
 )
@@ -716,6 +717,12 @@ def critical_label_entry() -> MockConfigEntry:
 
 
 @pytest.fixture
+def critical_label(hass: HomeAssistant) -> None:
+    """Create the "critical" label, since Home Assistant 2026.12 rejects assigning one that does not exist."""
+    lr.async_get(hass).async_create("critical")
+
+
+@pytest.fixture
 def failing_entry(hass: HomeAssistant):
     """Factory building a MockConfigEntry that Home Assistant's own setup code puts into setup_retry or setup_error.
 
@@ -751,6 +758,8 @@ def failing_entry(hass: HomeAssistant):
         mock_integration(
             hass,
             MockModule(domain=domain, async_setup_entry=_async_setup_entry, async_unload_entry=_async_unload_entry),
+            # Home Assistant 2026.12 rejects a boolean result from a built-in integration.
+            built_in=False,
         )
         mock_platform(hass, f"{domain}.config_flow", None)
 

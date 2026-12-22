@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry, flush_store
+from pytest_homeassistant.common import MockConfigEntry, flush_store
 
 from custom_components.gutcheck.const import CONFIG_ENTRY_ISSUE_PREFIX, DOMAIN, RECIPE_CONFIG_ENTRIES
 from custom_components.gutcheck.recipes.config_entries import ConfigEntryRecipe

@@ -14,8 +14,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import CONF_CRITICAL_LABEL, DOMAIN, HEALTH_ISSUE_PREFIX, OPTION_WORTH_FIXING
 from custom_components.gutcheck.describe import bucket_duration, bucket_longer_than
@@ -64,6 +64,7 @@ def test_health_criteria_quote_every_longer_than_word(days: int) -> None:
     assert f'"{bucket_longer_than(days)}"' in combined
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_critical_labelled_entity_is_selected(hass: HomeAssistant) -> None:
     """An entity carrying the configured critical label is still selected: the label means never acted on, not never sent."""
     registry = er.async_get(hass)
@@ -76,6 +77,7 @@ async def test_critical_labelled_entity_is_selected(hass: HomeAssistant) -> None
     assert len(batch.subjects) == 1
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_critical_labelled_device_still_selects_every_entity(hass: HomeAssistant) -> None:
     """A critical label on the device does not exclude the entities on it either."""
     config_entry = MockConfigEntry(domain="test")
@@ -93,6 +95,7 @@ async def test_critical_labelled_device_still_selects_every_entity(hass: HomeAss
     assert len(batch.subjects) == 1
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_critical_labelled_lock_is_still_not_selected(hass: HomeAssistant) -> None:
     """A lock stays out of the health check even carrying the critical label."""
     registry = er.async_get(hass)
@@ -139,6 +142,7 @@ async def test_labelled_unavailable_binary_sensor_gets_a_worth_fixing_card_and_c
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_no_critical_label_set_only_applies_the_domain_rule(hass: HomeAssistant) -> None:
     """With critical_label unset, a "critical" label on the entity is just an ordinary label."""
     entity_registry = er.async_get(hass)
@@ -164,6 +168,7 @@ async def test_critical_label_configured_but_not_matching_selects_normally(hass:
 
 async def test_critical_label_configured_but_devices_own_labels_dont_match(hass: HomeAssistant) -> None:
     """A device with an unrelated label still selects normally; only the critical label excludes."""
+    lr.async_get(hass).async_create("unrelated")
     config_entry = MockConfigEntry(domain="test")
     config_entry.add_to_hass(hass)
     device_registry = dr.async_get(hass)
