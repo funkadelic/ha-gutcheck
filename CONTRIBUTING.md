@@ -15,7 +15,7 @@ The diagnostics file hides your API key but keeps entity, device and area names 
 
 ## Setting up
 
-You need Python 3.14.
+You need Python 3.14.2 or newer.
 
 ```bash
 python3.14 -m venv .venv
