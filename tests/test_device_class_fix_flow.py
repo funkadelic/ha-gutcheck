@@ -13,8 +13,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import CONF_CRITICAL_LABEL, DEVICE_CLASS_ISSUE_PREFIX, DOMAIN, ISSUE_DEVICE_CLASS_SUGGESTION
 from custom_components.gutcheck.recipes.device_class_cards import sync_device_class_cards

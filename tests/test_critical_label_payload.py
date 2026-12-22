@@ -8,8 +8,8 @@ import logging
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import label_registry as lr
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import DEVICE_TEXT_MAX_CHARS
 from custom_components.gutcheck.recipes.critical_label_const import (

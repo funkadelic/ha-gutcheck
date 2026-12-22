@@ -12,8 +12,8 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import (
     AREA_ISSUE_PREFIX,
@@ -172,6 +172,7 @@ async def test_with_no_areas_at_all_setup_sends_no_request(
     assert state.state == "0"
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_a_device_labelled_critical_after_its_card_was_raised_aborts_on_confirm(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:

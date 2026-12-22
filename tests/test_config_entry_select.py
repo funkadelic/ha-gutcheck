@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
 from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntryDisabler, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError
@@ -11,8 +12,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockModule, mock_integration, mock_platform
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integration, mock_platform
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import CONF_CRITICAL_LABEL, DOMAIN, OPTION_NONE
 from custom_components.gutcheck.recipes.config_entries import ConfigEntryRecipe
@@ -76,6 +77,7 @@ async def test_only_setup_retry_and_setup_error_entries_are_selected(
     assert {item["entry_id"] for item in all_items} == {stuck.entry_id}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_critical_labelled_entry_is_still_asked(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+from pytest_homeassistant.components.recorder.common import async_wait_recording_done
 
 from custom_components.gutcheck.recipes.recorder_churn_const import CHURN_WINDOW_DAYS
 from custom_components.gutcheck.recipes.recorder_churn_count import async_churn

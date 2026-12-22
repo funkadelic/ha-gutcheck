@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events, async_mock_service
+from pytest_homeassistant.common import MockConfigEntry, async_capture_events, async_mock_service
 
 from custom_components.gutcheck.const import BLOCKED_DOMAINS, DOMAIN, OPTION_POSSIBLY_BREAKING, UPDATES_ISSUE_PREFIX
 from custom_components.gutcheck.recipes.updates import UpdateRecipe
@@ -44,6 +44,7 @@ async def test_disabled_update_entity_is_not_selected(hass: HomeAssistant) -> No
     assert batch.subjects == {}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_critical_labelled_update_entity_is_not_selected(hass: HomeAssistant) -> None:
     """An update entity carrying the configured critical label is never selected."""
     entry = register_pending_update(hass)
@@ -54,6 +55,7 @@ async def test_critical_labelled_update_entity_is_not_selected(hass: HomeAssista
     assert batch.subjects == {}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_critical_labelled_device_excludes_its_update_entity(hass: HomeAssistant) -> None:
     """A critical label on the device excludes its update entity too, not just a labelled entity."""
     config_entry = MockConfigEntry(domain="test")

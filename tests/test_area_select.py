@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -54,6 +55,7 @@ async def test_a_device_with_no_entities_is_never_asked_about(hass: HomeAssistan
     assert batch.subjects == {}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_a_device_carrying_the_critical_label_is_never_asked_about(hass: HomeAssistant) -> None:
     """A device carrying the configured critical label is excluded."""
     create_areas(hass, "Kitchen")
@@ -64,6 +66,7 @@ async def test_a_device_carrying_the_critical_label_is_never_asked_about(hass: H
     assert batch.subjects == {}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_a_disabled_entity_carrying_the_critical_label_still_excludes_its_device(hass: HomeAssistant) -> None:
     """A disabled entity's critical label still counts: excludes are checked disabled entities included."""
     create_areas(hass, "Kitchen")

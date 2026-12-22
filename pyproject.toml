@@ -9,6 +9,9 @@ addopts = [
     "--cov=custom_components.gutcheck",
     "--cov-branch",
     "--cov-report=term-missing",
+    # The harness aliases httpx before respx loads.
+    "-p",
+    "no:respx",
 ]
 
 # Kept out of requirements-test.txt so CI never installs a tool no job runs.

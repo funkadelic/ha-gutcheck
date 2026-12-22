@@ -14,8 +14,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import (
     CONF_CRITICAL_LABEL,
@@ -171,6 +171,7 @@ async def test_a_good_confirm_changes_only_hidden_by(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, hide_diagnostic_entry: MockConfigEntry
 ) -> None:
     """The control case: device class, category, labels, name, area and disabled_by are untouched."""
+    lr.async_get(hass).async_create("lab")
     area = ar.async_get(hass).async_create("Hall")
     sensor, issue_id = await _raise_card(hass, aioclient_mock, hide_diagnostic_entry)
     registry = er.async_get(hass)

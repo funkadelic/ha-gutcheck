@@ -13,9 +13,9 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState, HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.components.recorder.common import async_wait_recording_done
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import (
     DOMAIN,
@@ -228,6 +228,7 @@ async def test_owning_entry_state_gates_the_leftover_rule(
         assert batch.carried.get(OPTION_SAFE_TO_REMOVE, []) == []
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_restored_leftover_lock_is_neither_asked_nor_carried_but_the_critical_sensor_is_carried(
     hass: HomeAssistant, freezer: Any
 ) -> None:

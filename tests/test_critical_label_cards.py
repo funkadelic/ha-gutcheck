@@ -8,8 +8,8 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.gutcheck.const import CRITICAL_LABEL_ISSUE_PREFIX, DOMAIN, ITEM_HELD_BACK, RECIPE_CRITICAL_LABEL
 from custom_components.gutcheck.recipes.critical_label_cards import sync_critical_label_cards

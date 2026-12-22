@@ -93,6 +93,7 @@ async def test_a_disabled_sensor_is_never_selected(hass: HomeAssistant) -> None:
     assert batch.questions == {}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_a_sensor_carrying_the_critical_label_is_never_selected(hass: HomeAssistant) -> None:
     """A sensor carrying the configured critical label is excluded."""
     register_unit_sensor(hass, "critical", unit="%", labels=frozenset({"critical"}))
@@ -103,6 +104,7 @@ async def test_a_sensor_carrying_the_critical_label_is_never_selected(hass: Home
     assert batch.questions == {}
 
 
+@pytest.mark.usefixtures("critical_label")
 async def test_a_sensor_whose_device_carries_the_critical_label_is_never_selected(hass: HomeAssistant) -> None:
     """A sensor whose device carries the configured critical label is excluded."""
     register_unit_sensor(hass, "device_critical", unit="%", device_name="Device", device_labels=frozenset({"critical"}))
