@@ -6,5 +6,5 @@
 # fails on habluetooth 10.
 pytest-homeassistant[bluetooth]==2026.12.3
 pytest-cov==7.1.0
-mypy==2.4.1
+mypy==2.5.0
 ruff==0.17.8
