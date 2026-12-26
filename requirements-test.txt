@@ -4,7 +4,7 @@
 # against an older HA than users run. Dependabot bumps it.
 # The bluetooth extra pins habluetooth to Home Assistant's version; the harness
 # fails on habluetooth 10.
-pytest-homeassistant[bluetooth]==2026.12.2
+pytest-homeassistant[bluetooth]==2026.12.3
 pytest-cov==7.1.0
 mypy==2.4.1
-ruff==0.17.7
+ruff==0.17.8
