@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.15.1](https://github.com/funkadelic/ha-gutcheck/compare/v0.15.0...v0.15.1) (2026-12-26)
+
+
+### Other Changes
+
+* bump actions/create-github-app-token from 3.4.0 to 3.5.0 ([#143](https://github.com/funkadelic/ha-gutcheck/issues/143)) ([5b0c89a](https://github.com/funkadelic/ha-gutcheck/commit/5b0c89a573864055d89e9335aea0410ea40a607e))
+* bump googleapis/release-please-action ([#140](https://github.com/funkadelic/ha-gutcheck/issues/140)) ([e0572b1](https://github.com/funkadelic/ha-gutcheck/commit/e0572b14de7a32693872e29c815d947772bdecd0))
+* bump mypy from 2.4.1 to 2.5.0 in the pip group across 1 directory ([#144](https://github.com/funkadelic/ha-gutcheck/issues/144)) ([e354d74](https://github.com/funkadelic/ha-gutcheck/commit/e354d743a89dfe6e39b360d4deb76861c8dcc0dd))
+* bump SonarSource/sonarqube-scan-action from 8.5.1 to 9.0.0 ([#142](https://github.com/funkadelic/ha-gutcheck/issues/142)) ([3c94efe](https://github.com/funkadelic/ha-gutcheck/commit/3c94efe6d4d93287a01f8883e3e21898e65b9953))
+* bump the pip-patch group with 2 updates ([#141](https://github.com/funkadelic/ha-gutcheck/issues/141)) ([017460a](https://github.com/funkadelic/ha-gutcheck/commit/017460ae35b2cef9bf64d77574ab72ff432b03b2))
+* cap habluetooth below 10 ([#136](https://github.com/funkadelic/ha-gutcheck/issues/136)) ([5d09934](https://github.com/funkadelic/ha-gutcheck/commit/5d0993408ba79b41f3eb9f9444a7841518af0710))
+* run the Sonar scan in its own job without a stored token ([#135](https://github.com/funkadelic/ha-gutcheck/issues/135)) ([ab8a89a](https://github.com/funkadelic/ha-gutcheck/commit/ab8a89a5ced62c5ed1c57208e3ee2c648c482cfc))
+* set the Snyk Python version to 3.14 ([#138](https://github.com/funkadelic/ha-gutcheck/issues/138)) ([114678b](https://github.com/funkadelic/ha-gutcheck/commit/114678b4920fe572ecce1e43acac575207379efd))
+* switch to the pytest-homeassistant harness ([#139](https://github.com/funkadelic/ha-gutcheck/issues/139)) ([ddc92a6](https://github.com/funkadelic/ha-gutcheck/commit/ddc92a6c833d1a84d4bc01d8b95cb11b2d5bf452))
+
 ## [0.15.0](https://github.com/funkadelic/ha-gutcheck/compare/v0.14.7...v0.15.0) (2026-12-19)
 
 
